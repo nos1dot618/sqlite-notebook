@@ -1,0 +1,13 @@
+image: alpine:latest
+stages:
+  - deploy
+pages:
+  stage: deploy
+  script:
+    - apk add --no-cache rsync
+    - mkdir public
+    - rsync -av --exclude=public ./ public
+  pages:
+    publish: public
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

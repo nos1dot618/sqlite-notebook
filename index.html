@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SQLite Notebook</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="sql-wasm.js"></script>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+</head>
+
+<body>
+    <div id="toolbar">
+        <h1>SQLite Notebook</h1>
+        <input type="file" id="dbFile">
+        <button onclick="addCell()">+ Add SQL Cell</button>
+    </div>
+    <div id="cells"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
