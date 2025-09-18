@@ -1,5 +1,6 @@
 let db = null;
 let SQL = null;
+let cellCounter = 1; // Track cell numbering
 
 initSqlJs({ locateFile: file => `./${file}` })
   .then(sql => { SQL = sql; });
@@ -11,21 +12,53 @@ document.getElementById('dbFile').addEventListener('change', async e => {
   alert("Database loaded!");
 });
 
+// Preset SQL queries
+const presetQueries = {
+  "List all tables": "SELECT name FROM sqlite_master WHERE type='table';",
+  "Show schema of a table": "SELECT sql FROM sqlite_master WHERE type='table' AND name='your_table_name';",
+  "Count rows in a table": "SELECT COUNT(*) FROM your_table_name;",
+  "Show first 10 rows": "SELECT * FROM your_table_name LIMIT 10;",
+  "List indexes": "SELECT name FROM sqlite_master WHERE type='index';"
+};
+
 function addCell() {
   const div = document.createElement("div");
   div.className = "cell";
+
+  // Preset dropdown options
+  let presetOptions = `<option value="">-- Presets --</option>`;
+  for (const [name, query] of Object.entries(presetQueries)) {
+    presetOptions += `<option value="${query}">${name}</option>`;
+  }
+
   div.innerHTML = `
+    <div class="cell-toolbar">
+      <span class="cell-number">In [${cellCounter}]:</span>
+      <select onchange="applyPreset(this)">
+        ${presetOptions}
+      </select>
+      <button onclick="runCell(this)">Run ▶</button>
+      <button onclick="deleteCell(this)">Delete ✖</button>
+      <button onclick="downloadCSV(this)">Download CSV ⬇</button>
+    </div>
     <textarea placeholder="Write your SQL here..."></textarea>
-    <button onclick="runCell(this)">Run ▶</button>
-    <button onclick="deleteCell(this)">Delete ✖</button>
-    <button onclick="downloadCSV(this)">Download CSV ⬇</button>
     <div class="result"></div>
   `;
+
   document.getElementById("cells").appendChild(div);
+  cellCounter++;
+}
+
+// Apply preset query into textarea
+function applyPreset(select) {
+  const cell = select.closest('.cell');
+  const textarea = cell.querySelector('textarea');
+  textarea.value = select.value;
+  select.selectedIndex = 0; // reset dropdown
 }
 
 function runCell(btn) {
-  const cell = btn.parentElement;
+  const cell = btn.closest('.cell');
   const sql = cell.querySelector("textarea").value;
   const resultDiv = cell.querySelector(".result");
   if (!db) {
@@ -39,7 +72,7 @@ function runCell(btn) {
       return;
     }
     const cols = res[0].columns;
-    const rows = res[0].values.slice(0, 50); // preview
+    const rows = res[0].values.slice(0, 50);
     let html = "<table><tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
     rows.forEach(r => {
       html += "<tr>" + r.map(v => `<td>${v}</td>`).join("") + "</tr>";
@@ -52,12 +85,12 @@ function runCell(btn) {
 }
 
 function deleteCell(btn) {
-  const cell = btn.parentElement;
+  const cell = btn.closest('.cell');
   cell.remove();
 }
 
 function downloadCSV(btn) {
-  const cell = btn.parentElement;
+  const cell = btn.closest('.cell');
   const resultDiv = cell.querySelector(".result");
   const table = resultDiv.querySelector("table");
   if (!table) {
@@ -71,7 +104,6 @@ function downloadCSV(btn) {
     const cols = row.querySelectorAll("th, td");
     const rowData = [];
     cols.forEach(col => {
-      // Escape double quotes
       let data = col.textContent.replace(/"/g, '""');
       rowData.push(`"${data}"`);
     });
