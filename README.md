@@ -1,6 +1,6 @@
-## SQlite Notebook
+> Static SQLite Viewer in style of Jupyter Notebook.
 
-Static SQLite Viewer in style of Jupyter Notebook.
+---
 
 ## Courtesy
 
